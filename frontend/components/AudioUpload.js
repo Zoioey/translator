@@ -1,10 +1,10 @@
-'use client';
+"use client";
 
-import { useState } from 'react';
+import { useState } from "react";
 
-export default function AudioUpload({ onUploadSuccess }) {
+export default function AudioUpload({ onUploadSuccess, canDownload = false }) {
   const [selectedFile, setSelectedFile] = useState(null);
-  const [uploadStatus, setUploadStatus] = useState('');
+  const [uploadStatus, setUploadStatus] = useState("");
   const [uploadProgress, setUploadProgress] = useState(0);
   const [isUploading, setIsUploading] = useState(false);
 
@@ -12,50 +12,55 @@ export default function AudioUpload({ onUploadSuccess }) {
     const file = event.target.files[0];
     if (file) {
       // Validate file type
-      const allowedTypes = ['audio/mpeg', 'audio/wav', 'audio/x-m4a', 'audio/mp4'];
+      const allowedTypes = [
+        "audio/mpeg",
+        "audio/wav",
+        "audio/x-m4a",
+        "audio/mp4",
+      ];
       if (!allowedTypes.includes(file.type)) {
-        alert('Please select a valid audio file (MP3, WAV, M4A)');
+        alert("Please select a valid audio file (MP3, WAV, M4A)");
         return;
       }
 
       setSelectedFile(file);
-      setUploadStatus('');
+      setUploadStatus("");
       setUploadProgress(0);
     }
   };
 
   const handleUpload = async () => {
     if (!selectedFile) {
-      alert('Please select an audio file first');
+      alert("Please select an audio file first");
       return;
     }
 
     setIsUploading(true);
-    setUploadStatus('Uploading...');
+    setUploadStatus("Uploading...");
 
     const formData = new FormData();
-    formData.append('file', selectedFile);
+    formData.append("file", selectedFile);
 
     try {
-      const response = await fetch('http://localhost:8000/api/v1/upload', {
-        method: 'POST',
+      const response = await fetch("http://localhost:8000/api/v1/upload", {
+        method: "POST",
         body: formData,
       });
 
       const result = await response.json();
 
       if (response.ok) {
-        setUploadStatus('Upload successful!');
+        setUploadStatus("Upload successful!");
         setUploadProgress(100);
         if (onUploadSuccess) {
           onUploadSuccess(result);
         }
       } else {
-        setUploadStatus(`Upload failed: ${result.error || 'Unknown error'}`);
+        setUploadStatus(`Upload failed: ${result.error || "Unknown error"}`);
       }
     } catch (error) {
       setUploadStatus(`Upload error: ${error.message}`);
-      console.error('Upload error:', error);
+      console.error("Upload error:", error);
     } finally {
       setIsUploading(false);
     }
@@ -74,13 +79,7 @@ export default function AudioUpload({ onUploadSuccess }) {
           accept="audio/mpeg,audio/wav,audio/x-m4a,audio/mp4"
           onChange={handleFileChange}
           disabled={isUploading}
-          className="block w-full text-sm text-gray-500
-            file:mr-4 file:py-2 file:px-4
-            file:rounded-md file:border-0
-            file:text-sm file:font-semibold
-            file:bg-blue-50 file:text-blue-700
-            hover:file:bg-blue-100
-            disabled:opacity-50 disabled:cursor-not-allowed"
+          className="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 disabled:opacity-50 disabled:cursor-not-allowed"
         />
 
         {selectedFile && (
@@ -100,11 +99,43 @@ export default function AudioUpload({ onUploadSuccess }) {
         disabled={!selectedFile || isUploading}
         className={`w-full py-2 px-4 rounded-md text-white font-medium ${
           !selectedFile || isUploading
-            ? 'bg-gray-400 cursor-not-allowed'
-            : 'bg-blue-600 hover:bg-blue-700'
+            ? "bg-gray-400 cursor-not-allowed"
+            : "bg-blue-600 hover:bg-blue-700"
         }`}
       >
-        {isUploading ? 'Uploading...' : 'Upload Audio'}
+        {isUploading ? "Uploading..." : "Upload Audio"}
+      </button>
+
+      <button
+        onClick={async () => {
+          try {
+            const resp = await fetch(
+              "http://localhost:8000/api/v1/download-url"
+            );
+            if (!resp.ok) throw new Error("Failed to get download URL");
+            const data = await resp.json();
+            const url = data?.download_url;
+            if (!url) throw new Error("No download URL returned");
+
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = "run.txt";
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+          } catch (err) {
+            console.error("Download error:", err);
+            alert("导出失败，请检查后端是否运行");
+          }
+        }}
+        disabled={!canDownload}
+        className={`w-full py-2 mt-3 px-4 rounded-md text-white font-medium ${
+          !canDownload
+            ? "bg-gray-400 cursor-not-allowed"
+            : "bg-green-600 hover:bg-green-700"
+        }`}
+      >
+        导出翻译结果
       </button>
 
       {(uploadStatus || uploadProgress > 0) && (
@@ -119,7 +150,13 @@ export default function AudioUpload({ onUploadSuccess }) {
               style={{ width: `${uploadProgress}%` }}
             ></div>
           </div>
-          <p className={`mt-2 text-sm ${uploadStatus.includes('failed') || uploadStatus.includes('error') ? 'text-red-600' : 'text-gray-600'}`}>
+          <p
+            className={`mt-2 text-sm ${
+              uploadStatus.includes("failed") || uploadStatus.includes("error")
+                ? "text-red-600"
+                : "text-gray-600"
+            }`}
+          >
             {uploadStatus}
           </p>
         </div>

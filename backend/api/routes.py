@@ -1,11 +1,13 @@
-from fastapi import APIRouter, File, UploadFile, Query
-from fastapi.responses import JSONResponse
+from fastapi import APIRouter, File, UploadFile, Query, Request
+from fastapi.responses import JSONResponse, FileResponse
 from pydantic import BaseModel, Field
 import os
 from pathlib import Path
 from services.asr_service import asr_service
 from services.translation_service import translation_service
 from services.tts_service import tts_service
+from utils.logger import log_event, log_error
+from utils.logger import get_log_path
 
 router = APIRouter()
 
@@ -49,6 +51,10 @@ async def upload_file(file: UploadFile = File(...)):
     file_extension = Path(file.filename).suffix.lower()
 
     if file_extension not in allowed_extensions:
+        log_error(
+            f"File type not supported. Allowed types: {', '.join(allowed_extensions)}",
+            filename=file.filename,
+        )
         return JSONResponse(
             status_code=400,
             content={
@@ -65,6 +71,12 @@ async def upload_file(file: UploadFile = File(...)):
     with open(file_path, "wb") as buffer:
         buffer.write(await file.read())
 
+    log_event(
+        "upload",
+        filename=file.filename,
+        audio_path=str(file_path),
+    )
+
     # Get file size
     file_size = os.path.getsize(file_path)
 
@@ -77,7 +89,6 @@ async def upload_file(file: UploadFile = File(...)):
 
 @router.post("/asr")
 async def asr_transcription(request: ASRRequest):
-    print("ASR ROUTE VERSION 2026-05-31")
     """
     Transcribe audio file to text using faster-whisper with auto language detection
     """
@@ -103,10 +114,18 @@ async def asr_transcription(request: ASRRequest):
         result = asr_service.transcribe(request.filepath)
 
         if result is None or "error" in result:
+            log_error(result.get("error", "Transcription failed"), filename=Path(request.filepath).name)
             return JSONResponse(
                 status_code=500,
                 content={"error": result.get("error", "Transcription failed")}
             )
+
+        log_event(
+            "asr",
+            filename=Path(request.filepath).name,
+            asr_text=result.get("transcription", ""),
+            detected_language=result.get("detected_language", ""),
+        )
 
         return {
             "transcription": result.get("transcription", ""),
@@ -151,10 +170,19 @@ async def translate_text(request: TranslateRequest):
         # Check for errors in translation result
         if result is None or "error" in result:
             error_msg = result.get("error", "Translation failed") if result else "Translation returned None"
+            log_error(error_msg)
             return JSONResponse(
                 status_code=500,
                 content={"error": error_msg}
             )
+
+        log_event(
+            "translate",
+            asr_text=result.get("original_text", ""),
+            translated_text=result.get("translated_text", ""),
+            source_language=result.get("source_language"),
+            target_language=result.get("target_language"),
+        )
 
         return {
             "original_text": result.get("original_text"),
@@ -203,6 +231,7 @@ async def text_to_speech(request: TTSRequest) -> TTSResponse:
         # Check for errors
         if result is None or "error" in result:
             error_msg = result.get("error", "TTS synthesis failed") if result else "TTS returned None"
+            log_error(error_msg)
             return JSONResponse(
                 status_code=500,
                 content={"error": error_msg}
@@ -220,3 +249,24 @@ async def text_to_speech(request: TTSRequest) -> TTSResponse:
             status_code=500,
             content={"error": f"TTS processing error: {str(e)}"}
         )
+
+
+@router.get("/download-url")
+async def get_download_url(request: Request):
+    """Return an absolute URL that the frontend can use to download the run.log file."""
+    base = str(request.base_url).rstrip("/")
+    download_path = f"{base}/api/v1/download/runlog"
+    return JSONResponse({"download_url": download_path})
+
+
+@router.get("/download/runlog")
+async def download_runlog():
+    """Serve the run.log file with Content-Disposition attachment so browsers download it."""
+    try:
+        path = get_log_path()
+        if not path.exists():
+            return JSONResponse(status_code=404, content={"error": "run.txt not found"})
+
+        return FileResponse(path, media_type="text/plain", filename="run.txt")
+    except Exception as e:
+        return JSONResponse(status_code=500, content={"error": f"Could not read log: {str(e)}"})

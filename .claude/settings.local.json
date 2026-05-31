@@ -1,0 +1,27 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(dir translator *)",
+      "Bash(cmd *)",
+      "Bash(python -c \"import sys; print\\(sys.version\\); import fastapi; print\\('FastAPI imported successfully'\\); import uvicorn; print\\('Uvicorn imported successfully'\\)\")",
+      "Bash(python -m venv venv)",
+      "Bash(./venv/Scripts/activate)",
+      "Bash(pip install *)",
+      "Bash(python main.py)",
+      "Bash(curl http://localhost:8000/health)",
+      "Bash(curl *)",
+      "Bash(npm install *)",
+      "Bash(npm run *)",
+      "Bash(pkill -f \"uvicorn\")",
+      "Bash(pkill -f \"python.*main.py\")",
+      "Bash(powershell *)",
+      "Bash(python -c \"import whisper; print\\('Whisper module can be imported'\\)\")",
+      "Bash(timeout 30s tail *)",
+      "Bash(pip list *)",
+      "Bash(findstr -i \"whisper\\\\|torch\")",
+      "Bash(SET PORT=8001)",
+      "Bash(python -c ' *)",
+      "Bash(python debug_routes.py)"
+    ]
+  }
+}

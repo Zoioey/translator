@@ -152,7 +152,10 @@ export default function UploadPage() {
         </div>
 
         <div className="bg-white rounded-lg shadow-md p-6 mb-8">
-          <AudioUpload onUploadSuccess={handleUploadSuccess} />
+          <AudioUpload
+            onUploadSuccess={handleUploadSuccess}
+            canDownload={!!translationResult}
+          />
         </div>
 
         {(uploadResult || error) && (
