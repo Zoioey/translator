@@ -1,0 +1,48 @@
+# Documentation and reports
+*.md
+*.txt
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.python-version
+.venv/
+venv/
+env/
+backend/venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Node / Next.js
+node_modules/
+frontend/node_modules/
+frontend/.next/
+frontend/out/
+frontend/.turbo/
+
+# Build / cache artifacts
+*.log
+*.cache
+.cache/
+dist/
+build/
+coverage/
+
+# Runtime data and generated audio
+backend/uploads/
+backend/tts_cache/
+tts_cache/
+test.mp3
+test_audio.mp3
+
+# Environment files
+.env
+.env.*
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

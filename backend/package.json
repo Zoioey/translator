@@ -1,0 +1,10 @@
+{
+  "name": "speech-translator-backend",
+  "version": "0.1.0",
+  "description": "Backend for speech translator application",
+  "dependencies": {
+    "fastapi": "^0.104.1",
+    "uvicorn": "^0.24.0",
+    "python-multipart": "^0.0.6"
+  }
+}
