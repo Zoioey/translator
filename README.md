@@ -8,6 +8,13 @@
 
 ---
 
+![alt text](docs/images/1.png)
+![alt text](docs/images/2.png)
+![alt text](docs/images/3.png)
+![alt text](docs/images/4.png)
+
+---
+
 # 功能特性
 
 - 支持 MP3 / WAV / M4A 音频上传
