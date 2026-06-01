@@ -1,9 +1,14 @@
+import sys
 from pathlib import Path
 
 from services.providers.gtts_provider import GTTsProvider
 from services.providers.pyttsx3_provider import Pyttsx3Provider
 from utils.logger import log_event
 
+def get_app_dir():
+        if getattr(sys, "frozen", False):
+            return Path(sys.executable).parent
+        return Path(__file__).resolve().parent.parent
 
 class TTSService:
     def __init__(self):
@@ -19,6 +24,7 @@ class TTSService:
 
             normalized_language = self._normalize_language(language)
             audio_path = self._get_output_path()
+            print("OUTPUT PATH:", audio_path)
 
             try:
                 result = await self.gtts_provider.synthesize(text, normalized_language, audio_path)
@@ -51,11 +57,14 @@ class TTSService:
         except Exception as e:
             log_event("error", error=f"TTS synthesis failed: {str(e)}")
             return {"error": f"TTS synthesis failed: {str(e)}"}
-
+    
+    
+    
     def _get_output_path(self) -> Path:
-        output_dir = Path(__file__).resolve().parent.parent / "outputs"
+        output_dir = get_app_dir() / "outputs"
         output_dir.mkdir(exist_ok=True)
         return output_dir / "translated.mp3"
+
 
     def _normalize_language(self, language: str) -> str:
         normalized = (language or "").strip().replace("_", "-")

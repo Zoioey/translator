@@ -1,0 +1,14 @@
+# Tauri build output
+src-tauri/target/
+
+# Tauri development files
+*.app*
+*.dmg
+*.deb
+*.rpm
+*.msi
+*.AppImage
+
+# Tauri temporary files
+debug/
+release/

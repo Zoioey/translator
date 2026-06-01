@@ -21,7 +21,21 @@
       "Bash(findstr -i \"whisper\\\\|torch\")",
       "Bash(SET PORT=8001)",
       "Bash(python -c ' *)",
-      "Bash(python debug_routes.py)"
+      "Bash(python debug_routes.py)",
+      "Bash(cargo check *)",
+      "Bash(rustc --version)",
+      "Bash(winget *)",
+      "Bash(exit *)",
+      "Bash(rustup *)",
+      "Bash(npx tauri *)",
+      "Bash(cargo tauri *)",
+      "Bash(export PATH=\"$PATH:/c/Users/Zoey/.cargo/bin\")",
+      "Bash(cargo --version)",
+      "Bash(cargo clean *)",
+      "Read(//c/Program Files/Microsoft Visual Studio/**)",
+      "Read(//c/Program Files \\(x86\\)/Microsoft Visual Studio/**)",
+      "Bash(cmd.exe *)",
+      "Bash(powershell.exe -Command \"cd src-tauri; cargo check\")"
     ]
   }
 }

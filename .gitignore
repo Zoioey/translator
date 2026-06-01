@@ -1,6 +1,5 @@
 # Documentation and reports
-*.md
-*.txt
+
 # Python
 __pycache__/
 *.py[cod]

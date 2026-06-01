@@ -1,0 +1,5 @@
+STAMP=20260531160351555832
+EDGE={"provider": "edge-tts", "cached": false, "exists": true, "path_matches": true}
+FALLBACK={"provider": "pyttsx3", "cached": false, "exists": true}
+CACHE={"first_provider": "pyttsx3", "first_cached": false, "second_provider": "pyttsx3", "second_cached": true, "same_path": true}
+OFFLINE={"provider": "pyttsx3", "cached": false, "exists": true}

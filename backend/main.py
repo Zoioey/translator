@@ -1,3 +1,4 @@
+import sys
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
@@ -20,6 +21,22 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+def get_app_dir():
+    if getattr(sys, "frozen", False):
+        return Path(sys.executable).parent
+    return Path(__file__).resolve().parent
+
+APP_DIR = get_app_dir()
+
+(APP_DIR / "uploads").mkdir(exist_ok=True)
+(APP_DIR / "tts_cache").mkdir(exist_ok=True)
+(APP_DIR / "outputs").mkdir(exist_ok=True)
+
+# # Ensure all required directories exist
+# Path("uploads").mkdir(exist_ok=True)
+# Path("tts_cache").mkdir(exist_ok=True)
+# Path("outputs").mkdir(exist_ok=True)
+
 @app.get("/health")
 async def health_check():
     return {"status": "healthy", "message": "Speech Translator API is running"}
@@ -28,24 +45,28 @@ async def health_check():
 # Serve uploaded files
 app.mount(
     "/uploads",
-    StaticFiles(directory="uploads"),
+    StaticFiles(directory=str(APP_DIR / "uploads")),
     name="uploads"
 )
 
 # Serve TTS cache files
 app.mount(
     "/tts_cache",
-    StaticFiles(directory="tts_cache"),
+    StaticFiles(directory=str(APP_DIR / "tts_cache")),
     name="tts_cache"
 )
 
 # Serve unified delivery outputs
-Path("outputs").mkdir(exist_ok=True)
 app.mount(
     "/outputs",
-    StaticFiles(directory="outputs"),
+    StaticFiles(directory=str(APP_DIR / "outputs")),
     name="outputs"
 )
+# app.mount(
+#     "/outputs",
+#     StaticFiles(directory="outputs"),
+#     name="outputs"
+# )
 app.include_router(routes.router, prefix="/api/v1")
 
 if __name__ == "__main__":
