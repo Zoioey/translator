@@ -5,9 +5,10 @@ import os
 from pathlib import Path
 from services.asr_service import asr_service
 from services.translation_service import translation_service
-from services.tts_service import tts_service
+from services.tts_service import tts_service, get_app_dir
 from utils.logger import log_event, log_error
 from utils.logger import get_log_path
+
 
 router = APIRouter()
 
@@ -270,3 +271,21 @@ async def download_runlog():
         return FileResponse(path, media_type="text/plain", filename="run.txt")
     except Exception as e:
         return JSONResponse(status_code=500, content={"error": f"Could not read log: {str(e)}"})
+    
+
+@router.get("/audio")
+async def get_audio():
+    audio_file = Path("outputs") / "translated.mp3"
+    audio_file = get_app_dir() / "outputs" / "translated.mp3"
+
+    if not audio_file.exists():
+        return JSONResponse(
+            status_code=404,
+            content={"error": "Audio file not found"}
+        )
+
+    return FileResponse(
+        path=audio_file,
+        media_type="audio/mpeg",
+        filename="translated.mp3"
+    )

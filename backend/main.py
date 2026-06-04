@@ -33,9 +33,7 @@ APP_DIR = get_app_dir()
 (APP_DIR / "outputs").mkdir(exist_ok=True)
 
 # # Ensure all required directories exist
-# Path("uploads").mkdir(exist_ok=True)
-# Path("tts_cache").mkdir(exist_ok=True)
-# Path("outputs").mkdir(exist_ok=True)
+
 
 @app.get("/health")
 async def health_check():
@@ -56,17 +54,7 @@ app.mount(
     name="tts_cache"
 )
 
-# Serve unified delivery outputs
-app.mount(
-    "/outputs",
-    StaticFiles(directory=str(APP_DIR / "outputs")),
-    name="outputs"
-)
-# app.mount(
-#     "/outputs",
-#     StaticFiles(directory="outputs"),
-#     name="outputs"
-# )
+
 app.include_router(routes.router, prefix="/api/v1")
 
 if __name__ == "__main__":

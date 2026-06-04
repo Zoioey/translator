@@ -44,8 +44,7 @@ class TTSService:
             if result is None or "error" in result:
                 return result if result is not None else {"error": "TTS synthesis failed"}
 
-            result["audio_path"] = "outputs/translated.mp3"
-
+            result["audio_path"] = "/api/v1/audio"
             log_event(
                 "tts",
                 translated_text=text,
@@ -64,6 +63,7 @@ class TTSService:
         output_dir = get_app_dir() / "outputs"
         output_dir.mkdir(exist_ok=True)
         return output_dir / "translated.mp3"
+    
 
 
     def _normalize_language(self, language: str) -> str:

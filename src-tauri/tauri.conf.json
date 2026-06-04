@@ -18,11 +18,12 @@
         "minWidth": 800,
         "minHeight": 600,
         "resizable": true,
-        "fullscreen": false
+        "fullscreen": false,
+        "devtools": true
       }
     ],
     "security": {
-      "csp": "default-src 'self'; connect-src 'self' http://localhost:8000 http://localhost:3000; img-src 'self' asset: https://asset.localhost; style-src 'self' 'unsafe-inline'"
+      "csp": "default-src 'self'; connect-src 'self' http://localhost:8000 http://localhost:3000; img-src 'self' asset: https://asset.localhost; style-src 'self' 'unsafe-inline'; media-src 'self' http://localhost:8000;"
     }
   },
   "bundle": {

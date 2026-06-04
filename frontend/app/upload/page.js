@@ -602,14 +602,15 @@ export default function UploadPage() {
                           音频播放器
                         </h3>
                         <div className="mt-2 lg:mt-3">
-                          <audio controls className="w-full">
-                            <source
-                              src={`${
-                                process.env.NEXT_PUBLIC_API_BASE_URL ||
-                                "http://localhost:8000"
-                              }/${ttsResult.audio_path}`}
-                              type="audio/mpeg"
-                            />
+                          <audio
+                            key={Date.now()}
+                            controls
+                            src={`${
+                              process.env.NEXT_PUBLIC_API_BASE_URL ||
+                              "http://localhost:8000"
+                            }/api/v1/audio?t=${Date.now()}`}
+                            className="w-full"
+                          >
                             浏览器不支持音频播放。
                           </audio>
                         </div>

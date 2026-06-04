@@ -22,6 +22,7 @@ fn main() {
             #[cfg(target_os = "windows")]
             {
                 let backend_paths = [
+                    "_up_/build/dist/backend.exe",
                     "build/dist/backend.exe",
                     "../build/dist/backend.exe",
                 ];
@@ -68,7 +69,7 @@ fn main() {
         })
         .invoke_handler(tauri::generate_handler![get_backend_pid])
         .on_window_event(|window, event| {
-            if let tauri::WindowEvent::CloseRequested { api, .. } = event {
+            if let tauri::WindowEvent::CloseRequested { .. } = event {
                 #[cfg(target_os = "windows")]
                 {
                     let state: tauri::State<BackendProcess> = window.state();
